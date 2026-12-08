@@ -58,7 +58,7 @@ jobs:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
         run: |
           test -n "$NVD_API_KEY" || {
-            echo "ERROR: Falta configurar el secreto NVD_API_KEY"
+            echo "ERROR: Falta configurar NVD_API_KEY"
             exit 1
           }
           bash mvnw --batch-mode --no-transfer-progress \
