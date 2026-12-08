@@ -1,0 +1,6 @@
+target/
+logs/
+respaldos/
+.idea/
+.git/
+.env

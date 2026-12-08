@@ -1,0 +1,26 @@
+# Servicio systemd de Telar MX.
+# Instalación:  sudo cp deploy/telar-app.service /etc/systemd/system/ && sudo systemctl daemon-reload
+#               sudo systemctl enable --now telar-app
+[Unit]
+Description=Telar MX - aplicacion web de gestion de ventas
+After=network.target mysql.service mariadb.service
+
+[Service]
+User=telar
+Group=telar
+# Variables (DB_URL, DB_USER, DB_PASSWORD, LOG_DIR...). Archivo con permisos 600, fuera del repositorio.
+EnvironmentFile=/etc/telar-app/telar-app.env
+WorkingDirectory=/opt/telar-app
+ExecStart=/usr/bin/java -Xms256m -Xmx512m -jar /opt/telar-app/telar-app.jar
+# 143 = cierre ordenado de la JVM (SIGTERM)
+SuccessExitStatus=143
+Restart=on-failure
+RestartSec=10
+# Endurecimiento básico
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ReadWritePaths=/var/log/telar-app
+
+[Install]
+WantedBy=multi-user.target

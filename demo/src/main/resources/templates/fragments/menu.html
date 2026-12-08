@@ -3,7 +3,7 @@
 <body>
 <!-- Menú lateral compartido, agrupado por módulos. Uso: th:replace="~{fragments/menu :: menu('/clientes')}" -->
 <aside class="sidebar" th:fragment="menu(activo)">
-    <a class="brand" th:href="@{/dashboard}"><img alt="Telar MX" class="brand-logo" th:src="@{/img/logo-telar-mx.svg}">TELAR <span class="brand-light">MX</span></a>
+    <a class="brand" th:href="@{/dashboard}"><img alt="Telar MX" class="brand-logo" width="34" height="34" th:src="@{/img/logo-telar-mx.svg}">TELAR <span class="brand-light">MX</span></a>
     <th:block th:each="g : ${@menuApp.grupos()}">
         <p class="nav-label" th:text="${g.titulo()}">Módulo</p>
         <nav class="nav-group">

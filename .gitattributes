@@ -1,0 +1,6 @@
+# Fin de línea fijo para que los scripts funcionen en Linux y Windows
+*.sh text eol=lf
+*.service text eol=lf
+Dockerfile text eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf

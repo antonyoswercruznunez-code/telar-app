@@ -27,6 +27,14 @@ La referencia de separación por capas es inventario:
 
 La vista continúa en `templates/catalogo/inventario.html`.
 
+## Despliegue, monitoreo y mantenimiento
+
+- **Empaquetar:** `.\mvnw.cmd clean verify` genera `demo/target/telar-app.jar`. Ejecutar en producción con `--spring.profiles.active=prod` y las variables `DB_URL`, `DB_USER`, `DB_PASSWORD`.
+- **Servidor Linux:** ver [plan de despliegue](docs/PLAN_DESPLIEGUE.md) (`scripts/desplegar.sh`, servicio systemd en `demo/deploy/`). **Docker:** `docker compose up -d --build` desde `demo/`.
+- **Monitoreo:** logs estructurados en `logs/`, salud en `/actuator/health`, métricas en `/actuator/metrics` (solo administrador). Ver [plan de monitoreo](docs/PLAN_MONITOREO.md).
+- **Mantenimiento:** respaldos, cron y restauración en [plan de mantenimiento](docs/PLAN_MANTENIMIENTO.md); instalar tareas con `scripts/instalar_cron.sh`.
+- **Seguridad:** `.\mvnw.cmd -Pseguridad verify` (OWASP Dependency-Check) y [informe de pruebas de seguridad](docs/INFORME_PRUEBAS_SEGURIDAD.md). Cobertura: `.\mvnw.cmd -Pcobertura verify`.
+
 ## GitHub
 
 Trabajar en ramas `feature/...`, ejecutar las pruebas y abrir un Pull Request a `main`. El workflow `.github/workflows/verificar.yml` ejecuta `verify` con Java 25 en cada Pull Request y en pushes a `main` o `feature/**`. La protección de ramas debe configurarse en GitHub para exigir el check antes de fusionar.
