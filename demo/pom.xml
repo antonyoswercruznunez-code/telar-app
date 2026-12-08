@@ -166,31 +166,45 @@
 
         <!-- Pruebas de seguridad de dependencias (OWASP):  .\mvnw.cmd -Pseguridad verify
              Informe en target/dependency-check-report.html. Con clave NVD es mucho más rápido: -DnvdApiKey=TU_CLAVE -->
-        <profile>
-            <id>seguridad</id>
-            <build>
-                <plugins>
-                    <plugin>
-                        <groupId>org.owasp</groupId>
-                        <artifactId>dependency-check-maven</artifactId>
-                        <version>12.1.0</version>
-                        <configuration>
-                            <formats>
-                                <format>HTML</format>
-                                <format>JSON</format>
-                            </formats>
-                            <!-- Solo genera el reporte; falla únicamente con vulnerabilidades críticas (CVSS >= 9) -->
-                            <failBuildOnCVSS>9</failBuildOnCVSS>
-                        </configuration>
-                        <executions>
-                            <execution>
-                                <goals><goal>check</goal></goals>
-                            </execution>
-                        </executions>
-                    </plugin>
-                </plugins>
-            </build>
-        </profile>
-    </profiles>
+
+    <profile>
+        <id>seguridad</id>
+        <build>
+            <plugins>
+
+                <plugin>
+                    <groupId>org.owasp</groupId>
+                    <artifactId>dependency-check-maven</artifactId>
+                    <version>12.2.2</version>
+
+                    <configuration>
+                        <formats>
+                            <format>HTML</format>
+                            <format>JSON</format>
+                        </formats>
+
+                        <nvdApiKeyEnvironmentVariable>
+                            NVD_API_KEY
+                        </nvdApiKeyEnvironmentVariable>
+
+                        <nvdMaxRetryCount>20</nvdMaxRetryCount>
+                        <nvdApiDelay>4000</nvdApiDelay>
+
+                        <failBuildOnCVSS>9</failBuildOnCVSS>
+                    </configuration>
+
+                    <executions>
+                        <execution>
+                            <goals>
+                                <goal>check</goal>
+                            </goals>
+                        </execution>
+                    </executions>
+                </plugin>
+
+            </plugins>
+        </build>
+    </profile>
+
 
 </project>
