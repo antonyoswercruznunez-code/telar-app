@@ -1,17 +1,36 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <configuration>
-    <property name="PATRON" value="%d{yyyy-MM-dd HH:mm:ss} %-5level [%thread] %logger{36} - %msg%n"/>
+    <!-- Carpeta de logs: variable de entorno LOG_DIR (en el servidor, /var/log/telar-app). Por defecto ./logs -->
+    <property name="LOG_DIR" value="${LOG_DIR:-logs}"/>
+
+    <!-- Formato estructurado clave=valor, fácil de filtrar con grep o de cargar en una herramienta de logs.
+         usuario, ip y req los llena ContextoLogFilter (MDC); fuera de una petición HTTP quedan en "-" -->
+    <property name="PATRON"
+              value="ts=%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX} nivel=%-5level app=telar-app usuario=%X{usuario:--} ip=%X{ip:--} req=%X{req:--} hilo=%thread logger=%logger{36} msg=&quot;%msg&quot;%n%ex"/>
 
     <appender name="CONSOLA" class="ch.qos.logback.core.ConsoleAppender">
         <encoder><pattern>${PATRON}</pattern></encoder>
     </appender>
 
-    <!-- Archivo diario en logs/, se conservan 30 días -->
+    <!-- Archivo diario en LOG_DIR, se conservan 30 días -->
     <appender name="ARCHIVO" class="ch.qos.logback.core.rolling.RollingFileAppender">
-        <file>logs/telar-app.log</file>
+        <file>${LOG_DIR}/telar-app.log</file>
         <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
-            <fileNamePattern>logs/telar-app.%d{yyyy-MM-dd}.log</fileNamePattern>
+            <fileNamePattern>${LOG_DIR}/telar-app.%d{yyyy-MM-dd}.log</fileNamePattern>
             <maxHistory>30</maxHistory>
+        </rollingPolicy>
+        <encoder><pattern>${PATRON}</pattern></encoder>
+    </appender>
+
+    <!-- Solo ERROR: archivo aparte para revisar rápido qué falló. Se conserva 90 días -->
+    <appender name="ERRORES" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <filter class="ch.qos.logback.classic.filter.ThresholdFilter">
+            <level>ERROR</level>
+        </filter>
+        <file>${LOG_DIR}/telar-app-errores.log</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_DIR}/telar-app-errores.%d{yyyy-MM-dd}.log</fileNamePattern>
+            <maxHistory>90</maxHistory>
         </rollingPolicy>
         <encoder><pattern>${PATRON}</pattern></encoder>
     </appender>
@@ -22,5 +41,6 @@
     <root level="WARN">
         <appender-ref ref="CONSOLA"/>
         <appender-ref ref="ARCHIVO"/>
+        <appender-ref ref="ERRORES"/>
     </root>
 </configuration>

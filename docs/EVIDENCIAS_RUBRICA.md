@@ -3,7 +3,7 @@
 
 Rutas relativas a `demo/src/main/java/com/example/demo/` (código) y `demo/src/test/java/com/example/demo/` (pruebas).
 
-## 1. Arquitectura inicial: MVC, TDD, DAO, SOLID y seguridad (3 pts)
+## 1. Arquitectura inicial: MVC, TDD, DAO, SOLID y seguridad 
 
 | Principio | Evidencia |
 |---|---|
@@ -13,8 +13,7 @@ Rutas relativas a `demo/src/main/java/com/example/demo/` (código) y `demo/src/t
 | **SOLID** | **S**: validar (`ClienteValidador`, `ProductoValidador`), consultar (`*Repository`), orquestar (`*Service`) y exportar (`ReporteExcelService`, `ReportePdfService`) están separados. **O**: `FormatoReporte` y `EstadoPedido` (enums) permiten añadir formatos o estados sin tocar los controllers. **D**: todo se inyecta por constructor (`DashboardService` recibe un `Clock`, por eso se prueba con fecha fija). **Una sola fuente de verdad**: `seguridad/Permisos.java` |
 | **Seguridad** | Contraseñas con BCrypt (`SeguridadConfig`); 2 roles (`Rol`, `Permisos`) con bloqueo de URLs por rol; CSRF activo en todos los formularios; consultas con parámetros `?` (sin inyección SQL); clave de BD por variable de entorno (`application.properties`); salidas escapadas en Thymeleaf y `textContent` en el JS del dashboard; `.gitignore` excluye secretos y respaldos |
 
-## 2. Librerías de apoyo (2 pts)
-
+## 2. Librerías de apoyo 
 | Librería | Dónde se usa | Para qué |
 |---|---|---|
 | **Apache POI** | `reportes/ReporteExcelService` | Exportar ventas, pedidos, stock e insumos a Excel (.xlsx) |
@@ -25,14 +24,13 @@ Rutas relativas a `demo/src/main/java/com/example/demo/` (código) y `demo/src/t
 
 Seguridad de la información: los logs nunca incluyen contraseñas; `respaldos/` y `logs/` no se suben a Git.
 
-## 3. Git y GitHub (3 pts)
-Pendiente de ejecutar por el estudiante: crear el repositorio, commits por funcionalidad, ramas `feature/...` con Pull Requests y tags `v0.3-avance-30` / `v0.4-entrega-40`. El `.gitignore` ya está listo en la raíz.
+## 3. Proyecto final: pruebas, despliegue, monitoreo y mantenimiento
 
-## 4. Interfaces UI/UX al 100% del alcance (6 pts)
-Pantallas por módulo en `demo/src/main/resources/templates/`: `dashboard/`, `clientes/` (lista, formulario, historial), `catalogo/` (productos, variantes, inventario), `pedidos/` (seguimiento y detalle), `comun/` (ventas, pagos, compras, producción: pantallas genéricas), `reportes/`, `usuarios/`, `login.html`. Estilos en `static/css/`, comportamiento en `static/js/`. Tabla RF → pantalla en `TRAZABILIDAD_RF.md`.
-
-## 5. Solución completa, coherente, buenas prácticas y autoría (4 pts)
-- **Completa**: `TRAZABILIDAD_RF.md` (los 25 RF y los RNF con su pantalla, clase y prueba).
-- **Coherente**: estados de pedido y roles alineados con el SRS; scripts de migración en `db/` documentan los cambios de esquema.
-- **Buenas prácticas**: capas, validadores, pruebas, logs, `.gitignore`, respaldo (`RESPALDO.md`).
-- **Autoría**: el estudiante debe poder explicar el flujo de una venta, por qué cada patrón y qué hace cada librería.
+| Criterio de la rúbrica | Evidencia en el repositorio |
+|---|---|
+| Pruebas de software | `demo/src/test/java/` (JUnit 5, Mockito, H2); `mvnw verify`; cobertura con `mvnw -Pcobertura verify` (JaCoCo) |
+| Pruebas de seguridad | `SeguridadWebTest`, `ActuatorSeguridadTest`, `EventosAutenticacionTest`; análisis de dependencias `mvnw -Pseguridad verify`; informe en `INFORME_PRUEBAS_SEGURIDAD.md` |
+| Despliegue (Maven + servidor) | `pom.xml` (JAR `telar-app.jar`), `application-prod.properties`, `demo/deploy/telar-app.service`, `demo/scripts/desplegar.sh`, `Dockerfile` y `docker-compose.yml`; plan en `PLAN_DESPLIEGUE.md` |
+| Monitoreo | `logback-spring.xml` (logs estructurados con niveles), `monitoreo/ContextoLogFilter`, `monitoreo/EventosAutenticacion`, Actuator (`/actuator/health`, `/actuator/metrics`), `scripts/verificar_salud.*`; plan en `PLAN_MONITOREO.md` |
+| Mantenimiento | `scripts/respaldo_bd.*`, `restaurar_bd.*`, `probar_restauracion.sh`, `limpiar_logs.sh`, `instalar_cron.sh` (cron) y `programar_tareas_windows.bat`; plan en `PLAN_MANTENIMIENTO.md` |
+| Documentación de código | Javadoc: `cd demo && ./mvnw javadoc:javadoc` → `demo/target/site/apidocs/index.html` |

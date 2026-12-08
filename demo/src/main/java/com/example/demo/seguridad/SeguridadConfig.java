@@ -17,6 +17,9 @@ public class SeguridadConfig {
         return http
             .authorizeHttpRequests(reglas -> reglas
                 .requestMatchers("/login", "/css/**", "/js/**", "/img/**", "/favicon.ico", "/error").permitAll()
+                // Monitoreo: la salud (UP/DOWN) es pública para el health check; métricas e info solo administrador.
+                .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
+                .requestMatchers("/actuator/**").hasRole("ADMIN")
                 // La primera regla que coincide manda: lo más específico va arriba.
                 .requestMatchers("/usuarios/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.POST, "/gestion/*/*/eliminar").hasRole("ADMIN")

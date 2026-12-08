@@ -1,0 +1,41 @@
+# Aplicación + MySQL.   Uso:  copiar .env.example a .env, completar las claves y ejecutar
+#   docker compose up -d --build
+services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Defina DB_ROOT_PASSWORD en .env}
+      MYSQL_DATABASE: telar_mx
+      MYSQL_USER: telar_app
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Defina DB_PASSWORD en .env}
+    volumes:
+      - db_data:/var/lib/mysql
+      # Se ejecutan solo la primera vez (base vacía): esquema y datos de demostración
+      - ./src/main/resources/db/telar_mx.sql:/docker-entrypoint-initdb.d/01_telar_mx.sql:ro
+      - ./src/main/resources/db/datos_telar_mx.sql:/docker-entrypoint-initdb.d/02_datos_telar_mx.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p${DB_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:mysql://db:3306/telar_mx
+      DB_USER: telar_app
+      DB_PASSWORD: ${DB_PASSWORD}
+      COOKIE_SEGURA: ${COOKIE_SEGURA:-false}
+    ports:
+      - "8080:8080"
+    volumes:
+      - app_logs:/app/logs
+
+volumes:
+  db_data:
+  app_logs:
