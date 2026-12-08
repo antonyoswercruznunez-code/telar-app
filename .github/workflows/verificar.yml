@@ -37,8 +37,7 @@ jobs:
           if-no-files-found: error
 
   seguridad-dependencias:
-    # Análisis OWASP Dependency-Check: se ejecuta en cada push a main y a mano (workflow_dispatch).
-    # Requiere el secreto NVD_API_KEY (gratuito en nvd.nist.gov) en Settings > Secrets > Actions.
+    # Análisis OWASP Dependency-Check
     if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     defaults:
@@ -46,25 +45,26 @@ jobs:
         working-directory: demo
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '25'
           cache: maven
           cache-dependency-path: demo/pom.xml
-                                   
-                                   - name: Analizar dependencias
-                                   env:
-                                     NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
-                                   run: |
-                                     test -n "$NVD_API_KEY" || {
-                                       echo "ERROR: Falta configurar el secreto NVD_API_KEY"
-                                       exit 1
-                                     }
-                                     bash mvnw --batch-mode --no-transfer-progress \
-                                       -DskipTests \
-                                       -Pseguridad \
-                                       verify
+
+      - name: Analizar dependencias
+        env:
+          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+        run: |
+          test -n "$NVD_API_KEY" || {
+            echo "ERROR: Falta configurar el secreto NVD_API_KEY"
+            exit 1
+          }
+          bash mvnw --batch-mode --no-transfer-progress \
+            -DskipTests \
+            -Pseguridad \
+            verify
 
       - name: Conservar informe de seguridad
         if: always()
